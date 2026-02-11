@@ -35,12 +35,21 @@ python genai-investigator.py --file path/to/video.mp4 --level standard
 * `-o, --output`: Output format (`human` or `json`). Defaults to `human`.
 * `-l, --level`: Video sampling density (`fast`, `standard`, `deep`). Defaults to `standard`.
 * `--samples`: Manual override for the number of frames to sample from a video.
+* `--fallback`: **Opt-in.** Enables automatic failover to a cluster of fallback models if the primary model fails.
 * `--debug`: Prints raw request/response payloads and processing steps.
 
 ## Technical Details
 
 ### Detection Engine
-The script currently targets the `Ateeqq/ai-image-detector` model. It passes local files to the Hugging Face Space via the Gradio API.
+The script defaults to using your private clone or the `Ateeqq/ai-image-detector` model. It passes local files to the Hugging Face Space via the Gradio API.
+
+### Multi-Tier Fallback Cluster
+When the `--fallback` flag is used, the script employs a tiered failover system:
+1. **Tier 0 (Private)**: Your personal duplicated Space (if configured).
+2. **Tier 1 (Primary)**: The original community-standard model.
+3. **Tier 2 (Failover)**: A cluster of verified models including `FaceOnLive`, `umm-maybe`, and `cvdetectors`.
+
+The script automatically handles various API response formats, including structured JSON and plain-text sentences, using an agnostic parsing engine.
 
 ### Video Sampling Logic
 For video files, the script:
