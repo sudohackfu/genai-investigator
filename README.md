@@ -51,15 +51,19 @@ python genai-investigator.py -f path/to/video.mp4 --level deep
 ## Technical Details
 
 ### Model Intelligence Cluster
-The tool employs a tiered failover system to ensure reliability even if individual community models go offline:
+The tool employs a tiered failover system to ensure reliability. Grades reflect the model's accuracy (Quality) and the node's uptime probability (Availability).
 
-| Alias | Node Type | Grade | Best For... |
-| :--- | :--- | :--- | :--- |
-| **ateeqq** | Primary | A/B | Modern artifacts and SOTA SigLIP accuracy. |
-| **faceonlive** | Failover | B+/A- | Deepfake detection with high uptime. |
-| **maybe** | Failover | B/B+ | Artistic imagery and older generative styles. |
-| **cvdetectors**| Failover | A-/C | Robust detection of diffusion noise. |
-| **clone** | Redundancy| A/S | Private clone of Ateeqq. Ultimate backup. |
+| Alias | Node Type | Quality | Availability | Best For... |
+| :--- | :--- | :---: | :---: | :--- |
+| **ateeqq** | Primary | A | B | Modern artifacts and SOTA SigLIP accuracy. |
+| **faceonlive** | Failover | B+ | A- | Deepfake detection with high uptime. |
+| **maybe** | Failover | B | B+ | Artistic imagery and older generative styles. |
+| **cvdetectors**| Failover | A- | C | Robust detection of diffusion noise. |
+| **clone** | Redundancy| A | S | Private clone of Ateeqq. Ultimate backup. |
+
+**Grade Legend:**
+*   **Quality Grade:** Reflects model architecture and accuracy. **A** uses SOTA SigLIP (catches Flux/MJv6); **B** uses classic ViT (good for older styles).
+*   **Availability Grade:** Reflects uptime and deletion risk. **S** is private/permanent; **A** is organization-backed; **C** is a high-risk individual project.
 
 ### Smart Waiting & Failover
 *   **Failover Mode:** By default, the script skips nodes that are sleeping or building to maintain speed. It will only wait if it reaches the final redundancy node (the clone).
