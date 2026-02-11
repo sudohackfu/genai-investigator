@@ -1,67 +1,70 @@
 # Gen-AI Investigator
 
-A command-line tool for detecting AI-generated images and videos using Hugging Face detection models.
+A command-line tool for detecting AI-generated images and videos using a resilient cluster of Hugging Face detection models.
 
 ## Dependencies
 
-### System Requirements
-* **FFmpeg**: Required for video frame extraction and duration probing.
-  * Ensure `ffmpeg` and `ffprobe` are in your system's PATH.
+### 1. FFmpeg & ffprobe
+Required for video frame extraction and duration probing. Ensure they are in your system's PATH.
 
-### Python Libraries
-* `gradio_client`: For interfacing with Hugging Face Spaces.
-* `argparse`, `json`, `os`, `subprocess`, `mimetypes`, `time`, `datetime`: Standard library components.
+**Installation Methods:**
+*   **Windows (Chocolatey):** `choco install ffmpeg`
+*   **Windows (Scoop):** `scoop install ffmpeg`
+*   **macOS (Homebrew):** `brew install ffmpeg`
+*   **Linux (apt):** `sudo apt update && sudo apt install ffmpeg`
+*   **Manual:** Download binaries from [ffmpeg.org](https://ffmpeg.org/download.html) and add the `bin` folder to your PATH.
 
-Install the external dependency via pip:
+### 2. Python Libraries
+Install the required Gradio client:
 ```bash
 pip install gradio_client
 ```
 
 ## Usage
 
-### Image Analysis
+### Basic Analysis
 ```bash
-python genai-investigator.py --file path/to/image.jpg
+# Analyze an image (uses Ateeqq primary node)
+python genai-investigator.py -f path/to/image.jpg
+
+# Analyze a video (uses standard sampling)
+python genai-investigator.py -f path/to/video.mp4
 ```
 
-### Video Analysis
+### Advanced Selection
 ```bash
-python genai-investigator.py --file path/to/video.mp4 --level standard
+# Select a specific node (e.g., the clone for ultimate redundancy)
+python genai-investigator.py -f path/to/media.jpg --model clone
+
+# Deep analysis with high sampling density
+python genai-investigator.py -f path/to/video.mp4 --level deep
 ```
 
 ### Arguments
-* `-f, --file`: Path to the media file (image or video).
-* `-k, --apikey`: (Optional) Hugging Face API token.
-* `-o, --output`: Output format (`human` or `json`). Defaults to `human`.
-* `-l, --level`: Video sampling density (`fast`, `standard`, `deep`). Defaults to `standard`.
-* `--samples`: Manual override for the number of frames to sample from a video.
-* `--fallback`: **Opt-in.** Enables automatic failover to a cluster of fallback models if the primary model fails.
-* `--debug`: Prints raw request/response payloads and processing steps.
+*   `-f, --file`: **Required.** Path to the media file.
+*   `-k, --apikey`: (Optional) Hugging Face API token for higher rate limits.
+*   `-o, --output`: Output format (`human` or `json`).
+*   `-l, --level`: Video sampling density (`fast`, `standard`, `deep`).
+*   `--model`: Select a specific model alias (bypasses automatic failover).
+*   `--debug`: Enable verbose logs for API payloads and confidence breakdowns.
 
 ## Technical Details
 
-### Detection Engine
-The script defaults to using your private clone or the `Ateeqq/ai-image-detector` model. It passes local files to the Hugging Face Space via the Gradio API.
+### Model Intelligence Cluster
+The tool employs a tiered failover system to ensure reliability even if individual community models go offline:
 
-### Multi-Tier Fallback Cluster
-When the `--fallback` flag is used, the script employs a tiered failover system:
-1. **Tier 0 (Private)**: Your personal duplicated Space (if configured).
-2. **Tier 1 (Primary)**: The original community-standard model.
-3. **Tier 2 (Failover)**: A cluster of verified models including `FaceOnLive`, `umm-maybe`, and `cvdetectors`.
+| Alias | Node Type | Grade | Best For... |
+| :--- | :--- | :--- | :--- |
+| **ateeqq** | Primary | A/B | Modern artifacts and SOTA SigLIP accuracy. |
+| **faceonlive** | Failover | B+/A- | Deepfake detection with high uptime. |
+| **maybe** | Failover | B/B+ | Artistic imagery and older generative styles. |
+| **cvdetectors**| Failover | A-/C | Robust detection of diffusion noise. |
+| **clone** | Redundancy| A/S | Private clone of Ateeqq. Ultimate backup. |
 
-The script automatically handles various API response formats, including structured JSON and plain-text sentences, using an agnostic parsing engine.
+### Smart Waiting & Failover
+*   **Failover Mode:** By default, the script skips nodes that are sleeping or building to maintain speed. It will only wait if it reaches the final redundancy node (the clone).
+*   **Patience Loop:** When a manual node is selected or the clone is reached, the script will proactively wait up to 3 minutes for the Space to "wake up" and initialize.
+*   **Agnostic Parsing:** The engine handles various response formats, including structured JSON classification and plain-text sentence verdicts.
 
-### Video Sampling Logic
-For video files, the script:
-1. Probes the video duration using `ffprobe`.
-2. Calculates evenly spaced timestamps based on the sampling level:
-   - **fast**: 4 samples
-   - **standard**: 12 samples
-   - **deep**: 24 samples
-3. Extracts individual frames at those timestamps using `ffmpeg`.
-4. **Early Exit**: If any single sample returns AI confidence > 90%, the analysis terminates immediately to report a positive AI verdict.
-5. **Aggregation**: If early exit is not triggered, it averages the confidence scores across all samples to produce the final verdict.
-
-### Output Formats
-- **Human**: A formatted summary including the verdict, confidence percentage, and sample count.
-- **JSON**: A structured object containing file path, media type, timestamp, verdict, confidence, and samples analyzed.
+## License
+MIT
