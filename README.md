@@ -42,11 +42,18 @@ python genai-investigator.py -f path/to/video.mp4 --level deep
 
 ### Arguments
 *   `-f, --file`: **Required.** Path to the media file.
-*   `-k, --apikey`: (Optional) Hugging Face API token for higher rate limits.
+*   `-k, --apikey`: (Optional) Hugging Face API token. **Highly recommended for video scans** to prevent IP-based rate limiting.
 *   `-o, --output`: Output format (`human` or `json`).
 *   `-l, --level`: Video sampling density (`fast`, `standard`, `deep`).
 *   `--model`: Select a specific model alias (bypasses automatic failover).
 *   `--debug`: Enable verbose logs for API payloads and confidence breakdowns.
+
+## Authentication & Rate Limiting
+While this tool works without a key for public models, providing a **Hugging Face API Token** (`-k`) is recommended for stability:
+*   **Prevent Throttling:** Video analysis performs multiple rapid API calls (up to 24 per file). Anonymous requests are frequently rate-limited by IP.
+*   **Authenticated Priority:** Faster response times and higher reliability during peak traffic.
+
+You can generate a free token at: [hf.co/settings/tokens](https://huggingface.co/settings/tokens)
 
 ## Technical Details
 

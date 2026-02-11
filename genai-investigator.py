@@ -263,6 +263,9 @@ def main():
     else:
         active_models = MODEL_REGISTRY
 
+    if is_video and not args.apikey:
+        print("[!] Warning: No API key provided. Intensive video scans may be rate-limited by Hugging Face.")
+
     report = {"file": args.file, "type": "video" if is_video else "image", "timestamp": datetime.now().isoformat()}
 
     if not is_video:
